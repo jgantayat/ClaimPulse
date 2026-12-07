@@ -1,0 +1,46 @@
+# ---------- Secrets & local env ----------
+.env
+*.env
+!*.env.example
+.devcontainer/.env
+*.pem
+*.key
+*.p12
+*.jks
+secrets/
+
+# ---------- Java / Maven ----------
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.log
+hs_err_pid*
+replay_pid*
+
+# ---------- Node / Angular ----------
+node_modules/
+dist/
+.angular/
+coverage/
+npm-debug.log*
+.npm/
+
+# ---------- IDEs ----------
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+*.swp
+
+# ---------- Infra (later phases) ----------
+.terraform/
+*.tfstate
+*.tfstate.*
+kubeconfig*
+.kube/
+
+# ---------- OS ----------
+.DS_Store
+Thumbs.db

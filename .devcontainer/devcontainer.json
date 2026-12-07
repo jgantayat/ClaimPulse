@@ -1,0 +1,42 @@
+// ClaimPulse dev container: the toolbox. Tools come from "features".
+// Day 2 adds: post-create.sh, editor extensions, forwarded ports.
+{
+  "name": "ClaimPulse",
+
+  // Use the Compose file next to this one and attach to its "workspace" service
+  "dockerComposeFile": "compose.yml",
+  "service": "workspace",
+  "runServices": ["workspace", "postgres", "redis", "kafka", "otel-lgtm"],
+  "workspaceFolder": "/workspaces/claimpulse",
+  "shutdownAction": "stopCompose",   // closing the window stops the whole stack
+  "remoteUser": "vscode",
+
+  "features": {
+    // JDK 25 (Eclipse Temurin) + Maven
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "25",
+      "jdkDistro": "tem",
+      "installMaven": "true"
+    },
+    // Node 24 LTS (Angular CLI arrives on Day 2)
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    },
+    // Its own Docker daemon: Testcontainers, image builds, kind
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    // kubectl + Helm (no minikube: we use kind in Week 10)
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {
+      "minikube": "none"
+    },
+    "ghcr.io/devcontainers/features/aws-cli:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // Client tools to talk to the infrastructure containers
+    "ghcr.io/devcontainers-extra/features/apt-packages:1": {
+      "packages": "postgresql-client,redis-tools,netcat-openbsd,jq,curl"
+    }
+  },
+
+  "containerEnv": {
+    "TZ": "UTC"
+  }
+}

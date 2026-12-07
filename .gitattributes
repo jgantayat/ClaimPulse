@@ -1,0 +1,17 @@
+# Normalise line endings: LF in the repo and in the working tree.
+# Shell script with CRLF fail inside Linux containers ("bad interpreter").
+* text=auto eol=if
+
+# Windows only script keep CRLF
+*.bat text eol=crlf 
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files: never touch
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.jar  binary
+*.pdf  binary

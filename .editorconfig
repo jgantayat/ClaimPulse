@@ -1,0 +1,26 @@
+# https://editorconfig.org — one formatting baseline for every editor
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Java and SQL: 4 spaces (Java convention)
+[*.{java,sql}]
+indent_size = 4
+
+# Maven POMs and XML
+[*.xml]
+indent_size = 4
+
+# Markdown: trailing double-space is a line break, so keep it
+[*.md]
+trim_trailing_whitespace = false
+
+# Makefiles require tabs
+[Makefile]
+indent_style = tab
