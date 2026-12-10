@@ -13,6 +13,7 @@ services:
     privileged: true                 # needed by Docker-in-Docker
     volumes:
       - ..:/workspaces/claimpulse:cached   # the repo (.. = parent of .devcontainer)
+      - m2-cache:/home/vscode/.m2
     env_file:
       - .env
     environment:
@@ -86,3 +87,4 @@ services:
 
 volumes:
   postgres-data:
+  m2-cache:

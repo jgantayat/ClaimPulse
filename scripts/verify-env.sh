@@ -50,9 +50,21 @@ check "Redis"                  'redis-cli -h redis ping | grep -x PONG'
 check "Kafka port"             'nc -z -w 3 kafka 9092 && echo "kafka:9092 open"'
 check "Grafana (otel-lgtm)"    'curl -fsS --max-time 5 http://otel-lgtm:3000/api/health | jq -r "\"grafana \" + .version"'
 
-# ------------------------------------------------------------------ Day 2+
-# New checks get added here day by day.
+section "Week 1 · Day 2 · toolbox complete"
+check "Angular CLI 22"             'npm ls -g @angular/cli --depth=0 2>/dev/null | grep -oE "@angular/cli@22\.[0-9.]+"'
+check "JFrog CLI"                  'jf --version'
+check "openssl"                    'openssl version'
+check "git safe.directory"         'git config --global --get-all safe.directory | grep -x /workspaces/claimpulse'
+check "~/.m2 is a writable volume" 'mountpoint -q "$HOME/.m2" && test -w "$HOME/.m2" && echo "$HOME/.m2 (volume, writable)"'
+check "JWT dev keys exist"         'test -f /workspaces/claimpulse/secrets/jwt/private.pem && test -f /workspaces/claimpulse/secrets/jwt/public.pem && echo "secrets/jwt/{private,public}.pem"'
+check "JWT keys are one pair"      'diff <(openssl pkey -in /workspaces/claimpulse/secrets/jwt/private.pem -pubout) /workspaces/claimpulse/secrets/jwt/public.pem >/dev/null && echo "public key matches private key"'
+check "JWT private key mode 600"   'stat -c %a /workspaces/claimpulse/secrets/jwt/private.pem | grep -x 600'
+check "JWT keys gitignored"        'git -C /workspaces/claimpulse check-ignore -q secrets/jwt/private.pem && git -C /workspaces/claimpulse check-ignore -q secrets/jwt/public.pem && echo "ignored by git"'
+check "editor extensions (8 core)" 'n=$(code --list-extensions 2>/dev/null | grep -ciE "^(vscjava\.vscode-java-pack|vmware\.vscode-boot-dev-pack|angular\.ng-template|dbaeumer\.vscode-eslint|ms-azuretools\.vscode-docker|redhat\.vscode-yaml|eamodio\.gitlens|editorconfig\.editorconfig)$"); [ "$n" -ge 8 ] && echo "$n/8 installed"'
+check "Testcontainers smoke test"  'cd /workspaces/claimpulse/sandbox/testcontainers-smoke && if mvn -B -q test >/tmp/tc-smoke.log 2>&1; then echo "2 tests passed (log: /tmp/tc-smoke.log)"; else tail -n 3 /tmp/tc-smoke.log; exit 1; fi'
 
+# ------------------------------------------------------------------ Day 3+
+# New checks get added here day by day.
 echo
 echo "RESULT: ${PASS} passed, ${FAIL} failed"
 [ "$FAIL" -eq 0 ]

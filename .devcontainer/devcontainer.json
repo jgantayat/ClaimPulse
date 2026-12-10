@@ -1,5 +1,5 @@
-// ClaimPulse dev container: the toolbox. Tools come from "features".
-// Day 2 adds: post-create.sh, editor extensions, forwarded ports.
+// ClaimPulse dev container: the toolbox. Tools come from "features",
+// project setup from post-create.sh.
 {
   "name": "ClaimPulse",
 
@@ -18,7 +18,7 @@
       "jdkDistro": "tem",
       "installMaven": "true"
     },
-    // Node 24 LTS (Angular CLI arrives on Day 2)
+    // Node 24 LTS (the Angular CLI is installed by post-create.sh)
     "ghcr.io/devcontainers/features/node:1": {
       "version": "24"
     },
@@ -32,11 +32,54 @@
     "ghcr.io/devcontainers/features/github-cli:1": {},
     // Client tools to talk to the infrastructure containers
     "ghcr.io/devcontainers-extra/features/apt-packages:1": {
-      "packages": "postgresql-client,redis-tools,netcat-openbsd,jq,curl"
+      "packages": "postgresql-client,redis-tools,netcat-openbsd,jq,curl,openssl,unzip"
     }
   },
-
   "containerEnv": {
-    "TZ": "UTC"
+    "TZ": "UTC",
+    "NG_CLI_ANALYTICS": "false",
+    "JFROG_CLI_REPORT_USAGE": "false",
+  },
+
+  // NEW: runs once after the container is created (and after every Rebuild)
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  // NEW: tunnel these to localhost on your Mac
+  "forwardPorts": [
+    4200,               // Angular dev server (ng serve), from Week 2
+    8080,               // gateway, from Week 2
+    "otel-lgtm:3000"    // Grafana, in the otel-lgtm container
+  ],
+  "portsAttributes": {
+    "4200": { "label": "Angular (ng serve)", "onAutoForward": "notify" },
+    "8080": { "label": "gateway",            "onAutoForward": "notify" }
+  },
+  // Testcontainers opens random ports on every test run. Don't auto-forward them.
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+
+  // NEW: editor setup inside the container
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",        // Java language support, debugger, Maven, test runner
+        "vmware.vscode-boot-dev-pack",     // Spring Boot tools, dashboard, application.yml support
+        "angular.ng-template",             // Angular language service
+        "dbaeumer.vscode-eslint",          // ESLint
+        "esbenp.prettier-vscode",          // Prettier (TypeScript, HTML, SCSS)
+        "ms-azuretools.vscode-docker",     // Docker / container tools
+        "redhat.vscode-yaml",              // YAML: Compose, Kubernetes, Helm, GitHub Actions
+        "eamodio.gitlens",                 // Git history and blame
+        "editorconfig.editorconfig",       // applies .editorconfig
+        "github.vscode-github-actions"     // workflow editing (Week 9)
+      ],
+      "settings": {
+        "files.eol": "\n",
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "java.configuration.updateBuildConfiguration": "automatic",
+        "redhat.telemetry.enabled": false,
+        "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+        "[html]":       { "editor.defaultFormatter": "esbenp.prettier-vscode" }
+      }
+    }
   }
 }
