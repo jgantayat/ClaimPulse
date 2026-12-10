@@ -7,3 +7,11 @@
 - **Learned:** <e.g. docker ps inside DinD shows the inner daemon, not my laptop's>
 - **Broke / fixed:** <what went wrong and how you fixed it>
 - **verify-env:** <N passed, M failed>
+
+## Week 01 · Day 02 · Tue 8 Dec 2026 — Finish the toolbox
+
+- **Built:** post-create.sh (Angular CLI 22, JFrog CLI, JWT dev keys, Maven warm-up), extensions, forwarded ports, m2-cache volume, Testcontainers smoke test.
+- **Learned:** <e.g. forwarding tunnels into the container; publishing opens a port on the host>
+- **Learned:** <e.g. Testcontainers in DinD uses the inner daemon, so its containers never show on my Mac>
+- **Broke / fixed:** <what went wrong and how you fixed it>
+- **verify-env:** <N passed, M failed>
