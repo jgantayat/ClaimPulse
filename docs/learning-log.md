@@ -15,3 +15,12 @@
 - **Learned:** <e.g. Testcontainers in DinD uses the inner daemon, so its containers never show on my Mac>
 - **Broke / fixed:** <what went wrong and how you fixed it>
 - **verify-env:** <N passed, M failed>
+
+## Week 01 · Day 03 · Thu 10 Dec 2026 — user-service skeleton
+
+- **Built:** user-service (Spring Boot 4.2, Java 25, port 8081), dev profile, Flyway V1 (users, roles, user_roles, refresh_tokens), actuator health/probes, Maven wrapper.
+- **Learned:** <e.g. Boot 4 needs spring-boot-starter-flyway; flyway-core alone is silently ignored>
+- **Learned:** <e.g. editing an applied migration, even a comment, breaks the checksum and stops startup>
+- **Learned:** <e.g. one jar + env vars (SPRING_DATASOURCE_*) replaces per-environment builds>
+- **Broke / fixed:** <what went wrong and how you fixed it>
+- **verify-env:** <N passed, M failed>
