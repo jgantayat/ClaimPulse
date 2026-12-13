@@ -8,6 +8,10 @@ spring:
     url: jdbc:postgresql://postgres:5432/users_db
     username: users
     password: ${USERS_DB_PASSWORD}
+  jpa:
+    properties:
+      hibernate:
+       format_sql: true
 
 management:
   endpoint:
@@ -18,3 +22,8 @@ logging:
   level:
     org.flywaydb: info            # show each migration as it runs
     com.claimpulse: debug         # our own code: verbose in dev
+    org.hibernate.SQL: debug
+
+claimpulse:
+  dev:
+    probe-email: dev@claimpulse.local
