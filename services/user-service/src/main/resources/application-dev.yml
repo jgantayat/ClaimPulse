@@ -1,0 +1,20 @@
+# Active with --spring.profiles.active=dev (or -Dspring-boot.run.profiles=dev).
+# Values for the dev container: services are reached by their Compose name.
+# The password is NOT written here. USERS_DB_PASSWORD comes from .devcontainer/.env,
+# which Compose injects into the workspace container (Day 1).
+
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/users_db
+    username: users
+    password: ${USERS_DB_PASSWORD}
+
+management:
+  endpoint:
+    health:
+      show-details: always        # dev only: see the db and diskSpace components
+
+logging:
+  level:
+    org.flywaydb: info            # show each migration as it runs
+    com.claimpulse: debug         # our own code: verbose in dev

@@ -1,0 +1,50 @@
+# user-service: settings shared by EVERY environment.
+# Anything that differs per environment is a ${PLACEHOLDER} with no default,
+# so a missing value stops the app at startup instead of connecting to the wrong place.
+
+spring:
+  application:
+    name: user-service            # shows up in logs, metrics and traces (Week 6)
+
+  threads:
+    virtual:
+      enabled: true               # Tomcat serves each request on a virtual thread (Java 21+)
+
+  datasource:
+    url: ${DB_URL}                # e.g. jdbc:postgresql://<host>:5432/users_db
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      pool-name: user-service-pool
+      maximum-pool-size: 10       # x replicas must stay below Postgres max_connections
+
+  jpa:
+    open-in-view: false           # no lazy-loading from controllers; transactions end in the service layer
+    hibernate:
+      ddl-auto: validate          # Flyway owns the schema; Hibernate only checks entities against it
+
+  flyway:
+    enabled: true                 # the default, written out to make the intent explicit
+    locations: classpath:db/migration
+    validate-on-migrate: true     # checksum guard: refuse to start if an applied migration was edited
+
+server:
+  port: 8081
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info      # expose only what's needed; everything else stays off the web
+  endpoint:
+    health:
+      probes:
+        enabled: true             # /actuator/health/liveness and /readiness for Kubernetes
+  info:
+    env:
+      enabled: true               # lets the info.* keys below appear in /actuator/info
+
+info:
+  app:
+    name: ${spring.application.name}
+    description: ClaimPulse user-service
