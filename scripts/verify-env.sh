@@ -63,7 +63,17 @@ check "JWT keys gitignored"        'git -C /workspaces/claimpulse check-ignore -
 check "editor extensions (8 core)" 'n=$(code --list-extensions 2>/dev/null | grep -ciE "^(vscjava\.vscode-java-pack|vmware\.vscode-boot-dev-pack|angular\.ng-template|dbaeumer\.vscode-eslint|ms-azuretools\.vscode-docker|redhat\.vscode-yaml|eamodio\.gitlens|editorconfig\.editorconfig)$"); [ "$n" -ge 8 ] && echo "$n/8 installed"'
 check "Testcontainers smoke test"  'cd /workspaces/claimpulse/sandbox/testcontainers-smoke && if mvn -B -q test >/tmp/tc-smoke.log 2>&1; then echo "2 tests passed (log: /tmp/tc-smoke.log)"; else tail -n 3 /tmp/tc-smoke.log; exit 1; fi'
 
-# ------------------------------------------------------------------ Day 3+
+# ------------------------------------------------------------------ Day 3
+section "Week 1 · Day 3 · user-service skeleton"
+export US_DIR=/workspaces/claimpulse/services/user-service   # exported: check() runs commands in a child bash
+check "user-service: no dev passwords" '! grep -rnE "_dev_pw" "$US_DIR/src" && echo "src/ is clean"'
+check "user-service builds (jar)"      'cd "$US_DIR" && if ./mvnw -B -q -DskipTests package >/tmp/user-build.log 2>&1; then ls target/user-service-*.jar; else tail -n 3 /tmp/user-build.log; exit 1; fi'
+check "user-service health UP"         'cd "$US_DIR" || exit 1; java -jar target/user-service-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev --server.port=18081 >/tmp/user-run.log 2>&1 & pid=$!; s=""; for i in $(seq 1 60); do s=$(curl -fsS http://localhost:18081/actuator/health 2>/dev/null | jq -r .status) && [ "$s" = UP ] && break; sleep 1; done; kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; if [ "$s" = UP ]; then echo "status UP on a fresh JVM (log: /tmp/user-run.log)"; else tail -n 3 /tmp/user-run.log; exit 1; fi'
+check "Flyway V1 applied"              'PGPASSWORD="${USERS_DB_PASSWORD:-}" psql -h postgres -U users -d users_db -tAc "select version, description from flyway_schema_history where success and version = 1::text" | grep -x "1|users"'
+check "users_db tables"                'PGPASSWORD="${USERS_DB_PASSWORD:-}" psql -h postgres -U users -d users_db -tAc "select string_agg(tablename::text, chr(44) order by tablename) from pg_tables where schemaname = current_schema()" | grep -x "flyway_schema_history,refresh_tokens,roles,user_roles,users"'
+check "4 roles seeded"                 'PGPASSWORD="${USERS_DB_PASSWORD:-}" psql -h postgres -U users -d users_db -tAc "select string_agg(name::text, chr(44) order by id) from roles" | grep -x "ADMIN,SUPERVISOR,EXAMINER,AUDITOR"'
+
+# ------------------------------------------------------------------ Day 4+
 # New checks get added here day by day.
 echo
 echo "RESULT: ${PASS} passed, ${FAIL} failed"
