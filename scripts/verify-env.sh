@@ -73,7 +73,13 @@ check "Flyway V1 applied"              'PGPASSWORD="${USERS_DB_PASSWORD:-}" psql
 check "users_db tables"                'PGPASSWORD="${USERS_DB_PASSWORD:-}" psql -h postgres -U users -d users_db -tAc "select string_agg(tablename::text, chr(44) order by tablename) from pg_tables where schemaname = current_schema()" | grep -x "flyway_schema_history,refresh_tokens,roles,user_roles,users"'
 check "4 roles seeded"                 'PGPASSWORD="${USERS_DB_PASSWORD:-}" psql -h postgres -U users -d users_db -tAc "select string_agg(name::text, chr(44) order by id) from roles" | grep -x "ADMIN,SUPERVISOR,EXAMINER,AUDITOR"'
 
-# ------------------------------------------------------------------ Day 4+
+# ------------------------------------------------------------------ Day 4
+section "Week 1 · Day 4 · domain model"
+export US_PKG=/workspaces/claimpulse/services/user-service/src/main/java/com/claimpulse/user
+check "user-service: domain classes present" 'cd "$US_PKG" && ls account/User.java account/Role.java account/RoleName.java account/UserRepository.java account/RoleRepository.java auth/RefreshToken.java auth/RefreshTokenRepository.java dev/DevStartupReport.java >/dev/null && echo "8 files"'
+check "user-service: ddl-auto is validate" '! grep -rnE "ddl-auto:[[:space:]]*(create|create-drop|update|none)" "$US_DIR/src/main/resources" && grep -rq "ddl-auto: validate" "$US_DIR/src/main/resources" && echo "validate only"'
+check "user-service: repositories work"    'grep -oF "[dev-report] roles=ADMIN,SUPERVISOR,EXAMINER,AUDITOR" /tmp/user-run.log'
+
 # New checks get added here day by day.
 echo
 echo "RESULT: ${PASS} passed, ${FAIL} failed"
