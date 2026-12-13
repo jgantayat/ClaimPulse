@@ -24,3 +24,12 @@
 - **Learned:** <e.g. one jar + env vars (SPRING_DATASOURCE_*) replaces per-environment builds>
 - **Broke / fixed:** <what went wrong and how you fixed it>
 - **verify-env:** <N passed, M failed>
+
+## Week 01 · Day 04 · Sun 13 Dec 2026 — domain model
+
+- **Built:** User, Role, RefreshToken entities (package by feature: account/, auth/), Spring Data repositories, dev-only startup report, dev SQL logging.
+- **Learned:** <e.g. DB defaults don't apply to columns Hibernate maps, because it inserts explicit NULLs>
+- **Learned:** <e.g. ddl-auto: validate checks names and types, not lengths or constraints>
+- **Learned:** <e.g. @EntityGraph loads user + roles in one query; with open-in-view off, lazy loading only works inside a transaction>
+- **Broke / fixed:** <which section 7 error surprised you>
+- **verify-env:** <N passed, M failed>
