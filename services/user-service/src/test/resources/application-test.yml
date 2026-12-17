@@ -1,0 +1,17 @@
+# Active in every test that uses @PostgresJpaSlice (@ActiveProfiles("test")).
+# application.yml from src/main is still loaded first; this file adds to it.
+
+# application.yml reads the connection from ${DB_URL}, ${DB_USERNAME}, ${DB_PASSWORD}.
+# In tests, @ServiceConnection (PostgresContainerConfig) supplies the real connection
+# details, and those win over spring.datasource.*. These values only make the
+# placeholders resolvable. The first test in UserRepositoryIT proves they're never used.
+DB_URL: jdbc:postgresql://replaced-by-testcontainers:5432/unused
+DB_USERNAME: replaced-by-testcontainers
+DB_PASSWORD: replaced-by-testcontainers
+
+logging:
+  level:
+    org.hibernate.SQL: debug        # see the SQL each test causes (set to info once it gets noisy)
+    org.testcontainers: info        # container start/stop, image, mapped port
+    tc: info                        # Testcontainers' per-image loggers ("tc.postgres:17-alpine")
+    com.github.dockerjava: warn     # the Docker client is very chatty at info
