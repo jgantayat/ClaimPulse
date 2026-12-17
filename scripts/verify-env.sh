@@ -61,7 +61,6 @@ check "JWT keys are one pair"      'diff <(openssl pkey -in /workspaces/claimpul
 check "JWT private key mode 600"   'stat -c %a /workspaces/claimpulse/secrets/jwt/private.pem | grep -x 600'
 check "JWT keys gitignored"        'git -C /workspaces/claimpulse check-ignore -q secrets/jwt/private.pem && git -C /workspaces/claimpulse check-ignore -q secrets/jwt/public.pem && echo "ignored by git"'
 check "editor extensions (8 core)" 'n=$(code --list-extensions 2>/dev/null | grep -ciE "^(vscjava\.vscode-java-pack|vmware\.vscode-boot-dev-pack|angular\.ng-template|dbaeumer\.vscode-eslint|ms-azuretools\.vscode-docker|redhat\.vscode-yaml|eamodio\.gitlens|editorconfig\.editorconfig)$"); [ "$n" -ge 8 ] && echo "$n/8 installed"'
-check "Testcontainers smoke test"  'cd /workspaces/claimpulse/sandbox/testcontainers-smoke && if mvn -B -q test >/tmp/tc-smoke.log 2>&1; then echo "2 tests passed (log: /tmp/tc-smoke.log)"; else tail -n 3 /tmp/tc-smoke.log; exit 1; fi'
 
 # ------------------------------------------------------------------ Day 3
 section "Week 1 · Day 3 · user-service skeleton"
@@ -79,6 +78,15 @@ export US_PKG=/workspaces/claimpulse/services/user-service/src/main/java/com/cla
 check "user-service: domain classes present" 'cd "$US_PKG" && ls account/User.java account/Role.java account/RoleName.java account/UserRepository.java account/RoleRepository.java auth/RefreshToken.java auth/RefreshTokenRepository.java dev/DevStartupReport.java >/dev/null && echo "8 files"'
 check "user-service: ddl-auto is validate" '! grep -rnE "ddl-auto:[[:space:]]*(create|create-drop|update|none)" "$US_DIR/src/main/resources" && grep -rq "ddl-auto: validate" "$US_DIR/src/main/resources" && echo "validate only"'
 check "user-service: repositories work"    'grep -oF "[dev-report] roles=ADMIN,SUPERVISOR,EXAMINER,AUDITOR" /tmp/user-run.log'
+
+# ------------------------------------------------------------------ Day 5
+section "Week 1 · Day 5 · tests"
+check "Day 2 sandbox removed"            '! test -e /workspaces/claimpulse/sandbox && echo "sandbox/ is gone"'
+check "user-service: ./mvnw verify"      'cd "$US_DIR" && if ./mvnw -B verify >/tmp/user-verify.log 2>&1; then echo "BUILD SUCCESS (log: /tmp/user-verify.log)"; else grep -E "Tests run:|FAIL|ERROR\]" /tmp/user-verify.log | tail -n 5; exit 1; fi'
+check "unit tests (Surefire): 6 passed"  'grep -E "^\[(INFO|WARNING|ERROR)\] Tests run: [0-9]+, Failures: [0-9]+, Errors: [0-9]+, Skipped: [0-9]+$" /tmp/user-verify.log | sed -n 1p | grep -F "Tests run: 6, Failures: 0, Errors: 0, Skipped: 0"'
+check "integration tests (Failsafe): 10" 'grep -E "^\[(INFO|WARNING|ERROR)\] Tests run: [0-9]+, Failures: [0-9]+, Errors: [0-9]+, Skipped: [0-9]+$" /tmp/user-verify.log | sed -n 2p | grep -F "Tests run: 10, Failures: 0, Errors: 0, Skipped: 0"'
+
+# ------------------------------------------------------------------ Week 2+
 
 # New checks get added here day by day.
 echo
