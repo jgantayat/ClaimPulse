@@ -33,3 +33,12 @@
 - **Learned:** <e.g. @EntityGraph loads user + roles in one query; with open-in-view off, lazy loading only works inside a transaction>
 - **Broke / fixed:** <which section 7 error surprised you>
 - **verify-env:** <N passed, M failed>
+
+## Week 01 · Day 05 · Mon 14 Dec 2026 — tests
+
+- **Built:** UserTest (6 unit tests), UserRepositoryIT (7) and RefreshTokenRepositoryIT (3) on Testcontainers Postgres 17, shared container via @ServiceConnection, Failsafe; removed the Day 2 sandbox.
+- **Learned:** <e.g. Surefire runs *Test in `test`, Failsafe runs *IT after `package`; a misnamed class just silently doesn't run>
+- **Learned:** <e.g. the persistence context returns managed objects, so a bulk update needs clearAutomatically or reads are stale>
+- **Learned:** <e.g. Postgres keeps microseconds; compare Instants truncated to MICROS>
+- **Broke / fixed:** <which section 9 failure surprised you>
+- **verify-env:** <N passed, M failed>
