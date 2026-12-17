@@ -67,8 +67,37 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Tests arrive on Day 5 (Testcontainers). Boot 4 has per-technology test starters,
-             e.g. spring-boot-starter-webmvc-test and spring-boot-starter-data-jpa-test. -->
+                <!-- ============================== test ============================== -->
+
+        <!-- @DataJpaTest, TestEntityManager. Also brings JUnit Jupiter, AssertJ and Mockito
+             (through spring-boot-starter-test). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Flyway inside test slices + @AutoConfigureTestDatabase (via spring-boot-jdbc-test).
+             Boot 4 rule: every starter you use gets its matching -test starter. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- @ServiceConnection: Boot reads host/port/credentials from a container bean -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Testcontainers 2.x module for PostgreSQL (version managed by the Boot parent) -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -81,6 +110,21 @@
                         <!-- Writes META-INF/build-info.properties: shown by /actuator/info -->
                         <goals>
                             <goal>build-info</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+                        <!-- Runs *IT classes in the integration-test phase (after the jar is built)
+                 and fails the build in the verify phase. Version and classesDirectory
+                 come from the Boot parent; we only switch the goals on. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
                         </goals>
                     </execution>
                 </executions>
