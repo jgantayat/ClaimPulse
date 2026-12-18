@@ -83,11 +83,17 @@ check "user-service: repositories work"    'grep -oF "[dev-report] roles=ADMIN,S
 section "Week 1 · Day 5 · tests"
 check "Day 2 sandbox removed"            '! test -e /workspaces/claimpulse/sandbox && echo "sandbox/ is gone"'
 check "user-service: ./mvnw verify"      'cd "$US_DIR" && if ./mvnw -B verify >/tmp/user-verify.log 2>&1; then echo "BUILD SUCCESS (log: /tmp/user-verify.log)"; else grep -E "Tests run:|FAIL|ERROR\]" /tmp/user-verify.log | tail -n 5; exit 1; fi'
-check "unit tests (Surefire): 6 passed"  'grep -E "^\[(INFO|WARNING|ERROR)\] Tests run: [0-9]+, Failures: [0-9]+, Errors: [0-9]+, Skipped: [0-9]+$" /tmp/user-verify.log | sed -n 1p | grep -F "Tests run: 6, Failures: 0, Errors: 0, Skipped: 0"'
-check "integration tests (Failsafe): 10" 'grep -E "^\[(INFO|WARNING|ERROR)\] Tests run: [0-9]+, Failures: [0-9]+, Errors: [0-9]+, Skipped: [0-9]+$" /tmp/user-verify.log | sed -n 2p | grep -F "Tests run: 10, Failures: 0, Errors: 0, Skipped: 0"'
-
+check "unit tests (Surefire): 18 passed" 'grep -E "^\[(INFO|WARNING|ERROR)\] Tests run: [0-9]+, Failures: [0-9]+, Errors: [0-9]+, Skipped: [0-9]+$" /tmp/user-verify.log | sed -n 1p | grep -F "Tests run: 18, Failures: 0, Errors: 0, Skipped: 0"'
+check "integration tests (Failsafe): 14" 'grep -E "^\[(INFO|WARNING|ERROR)\] Tests run: [0-9]+, Failures: [0-9]+, Errors: [0-9]+, Skipped: [0-9]+$" /tmp/user-verify.log | sed -n 2p | grep -F "Tests run: 14, Failures: 0, Errors: 0, Skipped: 0"'
 # ------------------------------------------------------------------ Week 2+
 
+# ------------------------------------------------------------------ Week 2 · Day 1
+section "Week 2 · Day 1 · registration"
+check "registration classes present"     'cd "$US_PKG" && ls common/ApiExceptionHandler.java common/ConflictException.java common/MaxUtf8Bytes.java account/AccountService.java account/EmailAlreadyRegisteredException.java account/PasswordConfig.java account/RegisterRequest.java account/UserResponse.java auth/AuthController.java >/dev/null && echo "9 files"'
+check "entities are Lombok-free"         'cd "$US_PKG" && ls account/User.java account/Role.java auth/RefreshToken.java >/dev/null && ! grep -n "import lombok" account/User.java account/Role.java auth/RefreshToken.java && echo "3 entities, hand-written"'
+check "Lombok is not in the jar"         'libs=$(unzip -Z1 "$US_DIR/target/user-service-0.0.1-SNAPSHOT.jar" | grep "BOOT-INF/lib/") && ! grep -i "lombok" <<<"$libs" && echo "$(wc -l <<<"$libs") libraries, no Lombok"'
+
+# ------------------------------------------------------------------ Week 2 · Day 2+
 # New checks get added here day by day.
 echo
 echo "RESULT: ${PASS} passed, ${FAIL} failed"
