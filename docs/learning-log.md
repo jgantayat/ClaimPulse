@@ -42,3 +42,12 @@
 - **Learned:** <e.g. Postgres keeps microseconds; compare Instants truncated to MICROS>
 - **Broke / fixed:** <which section 9 failure surprised you>
 - **verify-env:** <N passed, M failed>
+
+## Week 02 · Day 01 · Fri 18 Dec 2026 — registration
+
+- **Built:** POST /api/v1/auth/register, BCrypt hashing, RFC 9457 errors (400 validation, 409 conflict, 500 fallback), 12 new unit/web tests, 4 full-stack ITs.
+- **Learned:** <e.g. why existsByEmail can't prevent duplicates and the unique constraint can>
+- **Learned:** <e.g. BCrypt's limit is 72 bytes, not characters>
+- **Learned:** <e.g. @WebMvcTest loads controllers and advice but not services>
+- **Broke / fixed:** <which section 10 failure surprised you>
+- **verify-env:** <N passed, M failed>
